@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Verify Homebrew tap token
         env:
@@ -29,7 +29,7 @@ jobs:
           fi
 
       - name: Checkout Homebrew tap
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: aictx/homebrew-tap
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
