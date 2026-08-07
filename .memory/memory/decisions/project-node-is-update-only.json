@@ -1,0 +1,23 @@
+{
+  "anchors": [
+    "src/save/plan.ts",
+    "src/save/types.ts"
+  ],
+  "body_path": "memory/decisions/project-node-is-update-only.md",
+  "content_hash": "sha256:334ed80c12cbb6af47ac61188936259c8879983f40c3bee0b76febd98f5dd869",
+  "created_at": "2026-08-07T13:31:36+02:00",
+  "evidence": [],
+  "id": "decision.project-node-is-update-only",
+  "source": {
+    "kind": "agent",
+    "task": "Make the project node's product description agent-settable, and refresh v1-era ROADMAP/CONTRIBUTING"
+  },
+  "status": "active",
+  "tags": [
+    "schema",
+    "write-path"
+  ],
+  "title": "Project node is update-only",
+  "type": "decision",
+  "updated_at": "2026-08-07T13:31:36+02:00"
+}

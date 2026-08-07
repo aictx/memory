@@ -14,8 +14,11 @@ Object types are `project`, `feature`, `decision`, `gotcha`, and `question`.
 - `feature` — carries an optional `stage` and `anchors`.
 - `decision`, `gotcha`, `question` — title plus Markdown body.
 
-`memory save` accepts node kinds `feature`, `decision`, `gotcha`, and
-`question`; the `project` node is created by init and updated by id.
+`memory save` creates node kinds `feature`, `decision`, `gotcha`, and
+`question`. It also accepts `project` as an update-only kind: send
+`{"kind": "project", "title": "...", "body": "..."}` with no `id` and it
+resolves to the repo's one project node, so agents never need its generated id.
+Project nodes cannot be created — `memory init` makes the only one.
 
 ## Ids
 

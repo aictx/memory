@@ -270,8 +270,57 @@ describe("saveMemory intent verb", () => {
     }
   });
 
-  it("rejects creating nodes with kind project", async () => {
+  it("updates the existing project node from kind project without an id", async () => {
     const projectRoot = await createInitializedProject("memory-save-intent-project-kind-");
+    const before = await readCanonicalSnapshot(projectRoot);
+    const projectIds = Object.keys(before).filter((path) =>
+      path.endsWith("memory/project.json")
+    );
+    expect(projectIds).toHaveLength(1);
+
+    const result = await saveMemory({
+      cwd: projectRoot,
+      clock: createFixedTestClock(FIXED_TIMESTAMP_NEXT_MINUTE),
+      input: {
+        task: "Set the product description",
+        nodes: [
+          {
+            kind: "project",
+            title: "Acme Render",
+            body: "Self-hosted PDF render service for invoice pipelines.\n"
+          }
+        ]
+      }
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+
+    // Resolves to the one existing project node: an update, never a create.
+    expect(result.data.memory_created).toEqual([]);
+    expect(result.data.memory_updated).toHaveLength(1);
+
+    const updatedId = result.data.memory_updated[0] ?? "";
+    expect(updatedId.startsWith("project.")).toBe(true);
+
+    const inspected = await inspectMemory({ cwd: projectRoot, id: updatedId });
+    expect(inspected.ok).toBe(true);
+    if (inspected.ok) {
+      expect(inspected.data.object.title).toBe("Acme Render");
+      expect(inspected.data.object.body).toContain("Self-hosted PDF render service");
+    }
+
+    // Still exactly one project node afterwards.
+    const after = await readCanonicalSnapshot(projectRoot);
+    expect(
+      Object.keys(after).filter((path) => path.endsWith("memory/project.json"))
+    ).toHaveLength(1);
+  });
+
+  it("rejects creating a second project node", async () => {
+    const projectRoot = await createInitializedProject("memory-save-intent-project-create-");
     const before = await readCanonicalSnapshot(projectRoot);
 
     const result = await saveMemory({
@@ -281,6 +330,7 @@ describe("saveMemory intent verb", () => {
         task: "Try to create a second project node",
         nodes: [
           {
+            id: "project.another-product",
             kind: "project",
             title: "Another project",
             body: "Not allowed.\n"

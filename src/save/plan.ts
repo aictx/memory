@@ -16,8 +16,10 @@ import {
 } from "../core/types.js";
 import type { CanonicalStorageSnapshot } from "../storage/read.js";
 import {
+  SAVE_INPUT_NODE_KINDS,
   SAVE_NODE_KINDS,
   type SaveDeleteInput,
+  type SaveInputNodeKind,
   type SaveMemoryInput,
   type SaveNodeInput,
   type SaveNodeKind,
@@ -97,6 +99,7 @@ export interface BuildSaveMemoryPatchOptions {
 }
 
 const SAVE_NODE_KIND_SET = new Set<string>(SAVE_NODE_KINDS);
+const SAVE_INPUT_NODE_KIND_SET = new Set<string>(SAVE_INPUT_NODE_KINDS);
 const FEATURE_STAGE_SET = new Set<string>(FEATURE_STAGES);
 const PREDICATE_SET = new Set<string>(PREDICATES);
 const RELATION_CONFIDENCE_SET = new Set<string>(RELATION_CONFIDENCES);
@@ -130,10 +133,13 @@ export function buildSaveMemoryPatch(
     options.storage.objects.map((object) => [object.sidecar.id, object.sidecar.type])
   );
   const reservedObjectIds = new Set<ObjectId>(objectTypesById.keys());
+  const projectId = options.storage.objects.find(
+    (object) => object.sidecar.type === "project"
+  )?.sidecar.id;
   const changes: SavePatchChange[] = [];
 
   for (const [index, node] of (input.data.nodes ?? []).entries()) {
-    const compiled = compileNode(node, index, objectTypesById, reservedObjectIds);
+    const compiled = compileNode(node, index, objectTypesById, reservedObjectIds, projectId);
 
     if (!compiled.ok) {
       return compiled;
@@ -185,9 +191,24 @@ function compileNode(
   node: SaveNodeInput,
   index: number,
   objectTypesById: ReadonlyMap<ObjectId, ObjectType>,
-  reservedObjectIds: Set<ObjectId>
+  reservedObjectIds: Set<ObjectId>,
+  projectId: ObjectId | undefined
 ): Result<SavePatchChange[]> {
   const field = `nodes.${index}`;
+
+  // There is exactly one project node per repo, so `kind: "project"` alone
+  // identifies it — agents never have to discover its generated id.
+  if (node.kind === "project" && node.id === undefined) {
+    if (projectId === undefined) {
+      return invalidSaveInput(
+        "No project node exists to update. Run `memory init` first.",
+        { field: `${field}.kind` }
+      );
+    }
+
+    return compileUpdateNode(node, projectId, "project", field);
+  }
+
   const existingType = node.id === undefined ? undefined : objectTypesById.get(node.id);
 
   if (node.id !== undefined && existingType !== undefined) {
@@ -322,6 +343,13 @@ function compileCreateNode(
 
 function resolveCreateKind(node: SaveNodeInput, field: string): Result<SaveNodeKind> {
   if (node.kind !== undefined) {
+    if (node.kind === "project") {
+      return invalidSaveInput(
+        "The project node is created by `memory init` and cannot be created by save. Omit `id` to update the existing project node.",
+        { field: `${field}.kind`, allowed: [...SAVE_NODE_KINDS] }
+      );
+    }
+
     if (node.id !== undefined && objectIdType(node.id) !== node.kind) {
       return invalidSaveInput("Save node id prefix must match the node kind.", {
         field: `${field}.id`,
@@ -681,19 +709,22 @@ function objectIdValue(value: unknown, field: string): Result<ObjectId> {
   return ok(value);
 }
 
-function optionalKindField(value: unknown, field: string): Result<SaveNodeKind | undefined> {
+function optionalKindField(
+  value: unknown,
+  field: string
+): Result<SaveInputNodeKind | undefined> {
   if (value === undefined) {
     return ok(undefined);
   }
 
-  if (typeof value !== "string" || !SAVE_NODE_KIND_SET.has(value)) {
+  if (typeof value !== "string" || !SAVE_INPUT_NODE_KIND_SET.has(value)) {
     return invalidSaveInput("Save node kind is not supported.", {
       field,
-      allowed: [...SAVE_NODE_KINDS]
+      allowed: [...SAVE_INPUT_NODE_KINDS]
     });
   }
 
-  return ok(value as SaveNodeKind);
+  return ok(value as SaveInputNodeKind);
 }
 
 function optionalStageField(value: unknown, field: string): Result<FeatureStage | undefined> {

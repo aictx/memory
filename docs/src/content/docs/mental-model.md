@@ -12,7 +12,7 @@ The graph has five kinds of node:
 
 | Kind | What it holds |
 | --- | --- |
-| `project` | One per repo: what this product is. Created by `init`. |
+| `project` | One per repo: what this product is. Created by `init`; its description is set with `save` (`kind: "project"`). |
 | `feature` | What the product does for users, with a lifecycle `stage` and code `anchors`. |
 | `decision` | A choice and the reason it was made. |
 | `gotcha` | A known trap or failure mode. |

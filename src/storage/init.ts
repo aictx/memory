@@ -774,7 +774,9 @@ function buildInitialObjects(options: {
       title: options.projectName,
       bodyPath: "memory/project.md",
       sidecarPath: "memory/project.json",
-      body: `# ${options.projectName}\n\nProject-level memory for ${options.projectName}.\n`,
+      // The first body sentence becomes the product map header, so the
+      // placeholder names its own fix rather than asserting something wrong.
+      body: `# ${options.projectName}\n\nNo product description yet — set it with \`memory save\` (kind: "project").\n`,
       timestamp: options.timestamp
     })
   ];

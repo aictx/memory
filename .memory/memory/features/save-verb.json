@@ -5,7 +5,7 @@
     "src/mcp/tools/save-memory.ts"
   ],
   "body_path": "memory/features/save-verb.md",
-  "content_hash": "sha256:5695c4b6330a27e654528ea9ef581a7b179a41738db2273808e6c1a02579c132",
+  "content_hash": "sha256:62b3d67b81c3c18dac4eb854a86503b55e02059e78fb29c5e30ce764229942da",
   "created_at": "2026-06-11T11:03:56+02:00",
   "evidence": [],
   "id": "feature.save-verb",
@@ -22,5 +22,5 @@
   ],
   "title": "Intent-first save verb",
   "type": "feature",
-  "updated_at": "2026-06-11T11:03:56+02:00"
+  "updated_at": "2026-08-07T13:31:36+02:00"
 }

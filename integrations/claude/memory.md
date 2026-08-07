@@ -60,7 +60,10 @@ The stdin payload is JSON with the shape
 Node `kind` is one of `feature`, `decision`, `gotcha`, or `question`. Features
 carry a `stage` (`idea`, `building`, `shipped`, `paused`, or `dead`) and
 `anchors` (repo-relative path globs linking the node to code, such as
-`src/billing/` or `src/**/*.ts`). Reuse an existing `id` to update a node, and
+`src/billing/` or `src/**/*.ts`). A fifth kind, `project`, is update-only: send
+`{"kind": "project", "title": "...", "body": "..."}` with no `id` to correct
+this repo's one-line product description, which is the product map header.
+Reuse an existing `id` to update a node, and
 use `stale`, `supersede`, or `delete` entries to retire memory instead of
 creating duplicates. Use `memory save --stdin --dry-run --json` to preview the
 write without changing anything.

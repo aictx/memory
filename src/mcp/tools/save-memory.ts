@@ -7,7 +7,7 @@ import {
   RELATION_CONFIDENCES
 } from "../../core/types.js";
 import { dataAccessService } from "../../data-access/index.js";
-import { SAVE_NODE_KINDS } from "../../save/types.js";
+import { SAVE_INPUT_NODE_KINDS } from "../../save/types.js";
 import {
   PROJECT_ROOT_ARGUMENT_DESCRIPTION,
   resolveMcpProjectCwd,
@@ -50,7 +50,12 @@ const NODE_SCHEMA = z
     id: OBJECT_ID_SCHEMA.optional().describe(
       "Existing object id to update, or an explicit id for a new object."
     ),
-    kind: z.enum(SAVE_NODE_KINDS).optional().describe("Required when creating a node."),
+    kind: z
+      .enum(SAVE_INPUT_NODE_KINDS)
+      .optional()
+      .describe(
+        "Required when creating a node. Use \"project\" without an id to update this repo's project node, whose title and first body sentence form the product map header; project nodes cannot be created."
+      ),
     title: z.string().min(1).optional().describe("Required when creating a node."),
     body: z.string().min(1).optional().describe("Required when creating a node."),
     stage: z.enum(FEATURE_STAGES).optional().describe("Feature-only lifecycle stage."),

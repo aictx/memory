@@ -133,8 +133,8 @@ starts changing files:
 ```text
 You are working in the Memory repository.
 
-Before non-trivial work, run:
-memory load "<task summary>"
+When you need product context mid-task, ask for it instead of preloading:
+memory query "<question>"
 
 Never push directly to main. Start from latest main, create a feature branch,
 commit only the intended files, push that branch, and open a pull request
@@ -143,9 +143,8 @@ TypeScript. Wait for checks to pass before merging. If the branch is behind
 main, update it and wait for checks again.
 
 Do not edit .memory canonical memory files directly when the Memory CLI can make
-the change. After meaningful work, decide whether durable memory should change;
-use memory suggest when useful, save with memory remember --stdin, and report
-whether memory changed.
+the change. After product-meaningful work, save it with memory save --stdin, run
+memory sync at session end, and report whether memory changed.
 ```
 
 If the agent can use the GitHub CLI, these commands are the expected shape after

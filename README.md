@@ -156,7 +156,7 @@ Five kinds of node, four relation predicates.
 
 | Kind | What it holds |
 | --- | --- |
-| `project` | One per repo: what this product is. Created by `init`, feeds the map header. |
+| `project` | One per repo: what this product is. Created by `init`, described with `save` (`kind: "project"`), feeds the map header. |
 | `feature` | What the product does for users. Carries a `stage` (`idea`, `building`, `shipped`, `paused`, `dead`) and `anchors` — repo-relative path globs linking it to code. |
 | `decision` | A choice and the reason it was made. |
 | `gotcha` | A known trap or failure mode. |

@@ -1,0 +1,11 @@
+{
+  "confidence": "high",
+  "content_hash": "sha256:d2a4ea6d0ce8f5b47549859f433c134173e83a6e902acf66f8ba67036b55d1c5",
+  "created_at": "2026-08-07T13:31:36+02:00",
+  "from": "decision.project-node-is-update-only",
+  "id": "rel.decision-project-node-is-update-only-affects-feature-save-verb",
+  "predicate": "affects",
+  "status": "active",
+  "to": "feature.save-verb",
+  "updated_at": "2026-08-07T13:31:36+02:00"
+}
